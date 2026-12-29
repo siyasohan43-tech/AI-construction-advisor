@@ -20,7 +20,7 @@ interface Location {
 
 interface LandMapProps {
   onLocationSelect: (location: Location) => void;
-  onAreaCalculate: (area: number) => void;
+  onAreaCalculate: (area: number, boundary: Location[]) => void;
 }
 
 // Default marker icon
@@ -163,7 +163,7 @@ function LandMap({
   const startDrawing = () => {
     setPoints([]);
     setBoundaryFinished(false);
-    onAreaCalculate(0);
+    onAreaCalculate(0, []);
     setIsDrawing(true);
   };
 
@@ -184,13 +184,14 @@ function LandMap({
       point.lat,
     ]);
 
+    // Close the polygon
     coordinates.push(coordinates[0]);
 
     const landPolygon = polygon([coordinates]);
-
     const calculatedArea = area(landPolygon);
 
-    onAreaCalculate(calculatedArea);
+    // Send calculated area and original boundary coordinates
+    onAreaCalculate(calculatedArea, points);
 
     setIsDrawing(false);
     setBoundaryFinished(true);
@@ -201,7 +202,7 @@ function LandMap({
     setPoints([]);
     setIsDrawing(false);
     setBoundaryFinished(false);
-    onAreaCalculate(0);
+    onAreaCalculate(0, []);
   };
 
   return (
